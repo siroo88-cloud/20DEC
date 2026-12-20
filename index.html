@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magna 360° | Business Command Centre</title>
+<meta name="description" content="Magna Eco Bites business intelligence and operations dashboard">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--green:#173b32;--green2:#245748;--green3:#2f725d;--gold:#c9a96e;--cream:#f5f3ec;--paper:#fffefa;--ink:#202a26;--muted:#78817b;--line:#e7e8e1;--red:#bd5c50;--amber:#c58a37;--blue:#527d9c;--shadow:0 8px 28px rgba(24,50,40,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}.sidebar{width:254px;background:var(--green);color:#e9efe9;padding:22px 15px;position:fixed;inset:0 auto 0 0;overflow:auto;z-index:20;transition:.25s}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 25px;border-bottom:1px solid rgba(255,255,255,.13)}
+.logo{width:39px;height:39px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:800;font-size:17px}
+.brand strong{display:block;font-size:15px;letter-spacing:1.1px}.brand small{color:#b8c9bf;font-size:10px;letter-spacing:1.6px}
+.nav-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#9fb6a9;padding:20px 11px 7px}
+.nav button{width:100%;border:0;background:transparent;color:#d8e4dc;padding:10px 11px;border-radius:9px;text-align:left;display:flex;gap:12px;align-items:center;margin:2px 0;font-size:13px}
+.nav button:hover,.nav button.active{background:rgba(255,255,255,.12);color:#fff}.nav .ico{width:19px;text-align:center;color:#d6bd8d;font-size:16px}
+.sidebar-foot{margin:25px 8px 8px;padding:13px;border:1px solid rgba(255,255,255,.15);border-radius:12px;color:#c6d5cb;font-size:11px}
+.main{margin-left:254px;width:calc(100% - 254px);min-width:0}
+.topbar{height:70px;background:rgba(255,254,250,.92);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.top-left{display:flex;align-items:center;gap:13px}.menu-btn{display:none;border:0;background:none;font-size:21px}
+.breadcrumb{color:var(--muted);font-size:12px}.top-actions{display:flex;align-items:center;gap:12px}
+select,.control{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 10px;color:var(--ink)}
+.avatar{width:34px;height:34px;border-radius:50%;background:#e9dfc8;color:var(--green);display:grid;place-items:center;font-weight:700}
+.content{padding:28px 30px 50px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:23px}
+.eyebrow{color:var(--green3);font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:27px;line-height:1.2;margin:5px 0 5px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:8px;padding:9px 14px;background:var(--green);color:white;font-weight:650;font-size:12px;box-shadow:0 3px 8px #173b321c}
+.btn:hover{background:var(--green2)}.btn.secondary{background:white;color:var(--green);border:1px solid var(--line);box-shadow:none}.btn.gold{background:var(--gold);color:#26352d}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:650}
+.kpi-icon{width:30px;height:30px;border-radius:9px;background:#edf2ed;color:var(--green3);display:grid;place-items:center;font-size:15px}
+.kpi-value{font-size:25px;font-weight:760;letter-spacing:-.8px;margin:11px 0 3px}.kpi-foot{font-size:11px;color:var(--muted)}.positive{color:#398365}.negative{color:var(--red)}.warning{color:var(--amber)}
+.section-grid{grid-template-columns:1.55fr 1fr;margin-bottom:16px}.section-grid.equal{grid-template-columns:1fr 1fr}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.card-title{font-size:13px;font-weight:750}.card-note{font-size:11px;color:var(--muted)}
+.chart-wrap{height:255px;position:relative}.chart-wrap.small{height:220px}
+.legend-list{display:grid;gap:12px;margin-top:12px}.legend-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.progress{height:7px;background:#edf0e9;border-radius:20px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--green3);border-radius:20px}
+.target-row{display:flex;justify-content:space-between;font-size:12px;margin:13px 0 5px}
+.table-card{padding:0;overflow:hidden;margin-bottom:16px}.table-head{padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;background:#fafaf6;font-weight:750}
+th,td{padding:12px 17px;border-bottom:1px solid #eff0ea}tbody tr:hover{background:#fbfcf8}tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:700;background:#edf3ed;color:#367254}.pill.warn{background:#fbf1df;color:#9a6a20}.pill.danger{background:#faeae7;color:#a74e43}.pill.info{background:#eaf1f5;color:#527d9c}
+.two-col{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:repeat(3,1fr)}
+.insight{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.insight:last-child{border:0}.insight-icon{width:29px;height:29px;flex:none;border-radius:9px;background:#f4efdf;color:#9b793e;display:grid;place-items:center}
+.insight strong{font-size:12px;display:block}.insight p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.module{display:none}.module.active{display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input{min-width:180px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.modal{display:none;position:fixed;inset:0;background:#101c17a6;z-index:50;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-box{background:var(--paper);border-radius:15px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0003}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.close{border:0;background:#f0f1eb;border-radius:7px;padding:5px 9px}
+.empty{padding:30px;text-align:center;color:var(--muted)}.muted{color:var(--muted)}.small{font-size:11px}
+.footer{text-align:center;color:#9aa19a;font-size:10px;padding:20px}
+.mobile-overlay{display:none}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}.content{padding:23px 20px}}
+@media(max-width:720px){.sidebar{transform:translateX(-100%);width:270px}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#0007;z-index:15}.main{margin-left:0;width:100%}.menu-btn{display:block}.topbar{padding:0 15px;height:62px}.content{padding:20px 13px 35px}.page-head{display:block}.page-head .actions{margin-top:14px}.kpis{gap:9px}.card{padding:13px}.kpi-value{font-size:21px}.kpi-top{font-size:10px}.two-col,.three-col{grid-template-columns:1fr}.top-actions select{max-width:115px}.form-grid{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">M</div><div><strong>MAGNA 360°</strong><small>BUSINESS COMMAND CENTRE</small></div></div>
+  <nav class="nav">
+    <div class="nav-label">Overview</div>
+    <button class="active" data-page="overview"><span class="ico">▦</span>Executive Dashboard</button>
+    <button data-page="sales"><span class="ico">↗</span>Sales & Orders</button>
+    <button data-page="customers"><span class="ico">♙</span>Customers</button>
+    <div class="nav-label">Business Operations</div>
+    <button data-page="products"><span class="ico">◇</span>Products & SKU</button>
+    <button data-page="inventory"><span class="ico">▤</span>Inventory</button>
+    <button data-page="production"><span class="ico">⚙</span>Production</button>
+    <button data-page="suppliers"><span class="ico">⇄</span>Procurement & Suppliers</button>
+    <div class="nav-label">Growth & Finance</div>
+    <button data-page="marketing"><span class="ico">◎</span>Marketing</button>
+    <button data-page="finance"><span class="ico">₹</span>Finance & P&L</button>
+    <button data-page="roi"><span class="ico">◈</span>ROI & Performance</button>
+    <div class="nav-label">People & Intelligence</div>
+    <button data-page="people"><span class="ico">♧</span>Manpower & HR</button>
+    <button data-page="efficiency"><span class="ico">◷</span>Efficiency</button>
+    <button data-page="intelligence"><span class="ico">✧</span>AI Business Insights</button>
+    <button data-page="reports"><span class="ico">▧</span>Reports & Data</button>
+    <button data-page="settings"><span class="ico">⚒</span>Settings</button>
+  </nav>
+  <div class="sidebar-foot">● Demo workspace<br><span style="opacity:.75">Local sample data · Not connected to live systems</span></div>
+</aside>
+<div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
+<main class="main">
+<header class="topbar">
+  <div class="top-left"><button class="menu-btn" onclick="toggleMenu()">☰</button><div class="breadcrumb">Magna Eco Bites / <strong id="crumb">Executive Dashboard</strong></div></div>
+  <div class="top-actions"><select id="period" onchange="updatePeriod()"><option value="month">This Month</option><option value="week">This Week</option><option value="today">Today</option><option value="year">This Year</option></select><div class="avatar" title="Owner / Admin">A</div></div>
+</header>
+<div class="content">
+<section class="module active" id="overview">
+  <div class="page-head"><div><div class="eyebrow">Business overview · December 2026</div><h1>Good business starts with clear visibility.</h1><div class="sub">Your business performance, all in one place. Demo figures are illustrative.</div></div><div class="actions"><button class="btn secondary" onclick="exportCSV()">↓ Export data</button><button class="btn" onclick="openModal('saleModal')">＋ Add sale</button></div></div>
+  <div class="grid kpis">
+    <div class="card"><div class="kpi-top">Net Sales <span class="kpi-icon">₹</span></div><div class="kpi-value" id="kRevenue">₹5,00,000</div><div class="kpi-foot"><span class="positive">↑ 12.8%</span> vs previous period</div></div>
+    <div class="card"><div class="kpi-top">Gross Profit <span class="kpi-icon">◈</span></div><div class="kpi-value">₹1,85,000</div><div class="kpi-foot"><span class="positive">37.0%</span> gross margin</div></div>
+    <div class="card"><div class="kpi-top">Net Profit <span class="kpi-icon">⌁</span></div><div class="kpi-value">₹62,500</div><div class="kpi-foot"><span class="positive">12.5%</span> net margin · sample</div></div>
+    <div class="card"><div class="kpi-top">Total Orders <span class="kpi-icon">▣</span></div><div class="kpi-value" id="kOrders">428</div><div class="kpi-foot"><span class="positive">↑ 8.4%</span> vs previous period</div></div>
+    <div class="card"><div class="kpi-top">Average Order Value <span class="kpi-icon">↗</span></div><div class="kpi-value">₹1,168</div><div class="kpi-foot">Net sales ÷ completed orders</div></div>
+    <div class="card"><div class="kpi-top">Marketing Spend <span class="kpi-icon">◎</span></div><div class="kpi-value">₹42,000</div><div class="kpi-foot">8.4% of net sales · sample</div></div>
+    <div class="card"><div class="kpi-top">Inventory Value <span class="kpi-icon">▤</span></div><div class="kpi-value">₹2,35,000</div><div class="kpi-foot"><span class="warning">12</span> items below reorder level</div></div>
+    <div class="card"><div class="kpi-top">Cash & Bank <span class="kpi-icon">▱</span></div><div class="kpi-value">₹1,48,000</div><div class="kpi-foot">Illustrative available balance</div></div>
+  </div>
+  <div class="grid section-grid">
+    <div class="card"><div class="card-head"><div><div class="card-title">Revenue performance</div><div class="card-note">Monthly sales trend · INR</div></div><select class="control" id="revenueView" onchange="renderRevenueChart()"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select></div><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>
+    <div class="card"><div class="card-head"><div><div class="card-title">Monthly target progress</div><div class="card-note">Net sales against configured target</div></div><span class="pill">50% achieved</span></div><div style="padding:16px 0 5px"><div style="display:flex;align-items:baseline;gap:8px"><div class="kpi-value" style="font-size:32px">₹5.0L</div><span class="muted small">of ₹10.0L</span></div><div class="progress" style="height:11px"><span style="width:50%"></span></div><div class="target-row"><span class="muted">Achieved</span><strong>50%</strong></div><div class="target-row"><span class="muted">Remaining gap</span><strong>₹5,00,000</strong></div><div class="target-row"><span class="muted">Required daily run rate*</span><strong>₹41,667</strong></div><div class="card-note" style="margin-top:15px">*Illustrative pace calculation; configure actual selling days and period dates.</div></div></div>
+  </div>
+  <div class="grid section-grid equal">
+    <div class="card"><div class="card-head"><div><div class="card-title">Sales by channel</div><div class="card-note">Illustrative channel mix</div></div></div><div class="chart-wrap small"><canvas id="channelChart"></canvas></div></div>
+    <div class="card"><div class="card-head"><div><div class="card-title">Business health snapshot</div><div class="card-note">Illustrative weighted score · requires validated inputs</div></div><strong style="font-size:24px;color:var(--green)">76<span class="muted" style="font-size:12px">/100</span></strong></div><div id="healthBars"></div><div class="card-note" style="margin-top:12px">Provisional demo score. Missing metrics must be excluded or marked incomplete in production.</div></div>
+  </div>
+  <div class="grid section-grid equal">
+    <div class="card"><div class="card-head"><div class="card-title">Management attention</div><span class="pill warn">3 items</span></div>
+      <div class="insight"><div class="insight-icon">!</div><div><strong>Revenue target gap</strong><p>₹5,00,000 remains to reach the configured monthly target.</p></div></div>
+      <div class="insight"><div class="insight-icon">▤</div><div><strong>Reorder review needed</strong><p>12 sample inventory items are below their reorder levels.</p></div></div>
+      <div class="insight"><div class="insight-icon">◎</div><div><strong>Review campaign profitability</strong><p>Validate attributed gross profit before scaling advertising spend.</p></div></div>
+    </div>
+    <div class="card"><div class="card-head"><div class="card-title">Recent activity</div><span class="card-note">Demo records</span></div><div class="insight"><div class="insight-icon">₹</div><div><strong>Order #MB-1048 · ₹2,450</strong><p>Website · Payment received · Today</p></div></div><div class="insight"><div class="insight-icon">▤</div><div><strong>Stock updated · Coconut Oil</strong><p>Batch CO-2612 · 40 units received</p></div></div><div class="insight"><div class="insight-icon">♧</div><div><strong>Weekly operations review</strong><p>3 tasks awaiting manager review</p></div></div></div>
+  </div>
+</section>
+
+<section class="module" id="sales">
+ <div class="page-head"><div><div class="eyebrow">Revenue engine</div><h1>Sales & Orders</h1><div class="sub">Track orders, channels, revenue and fulfilment.</div></div><button class="btn" onclick="openModal('saleModal')">＋ Add sale</button></div>
+ <div class="grid kpis">
+  <div class="card"><div class="kpi-top">Net Sales</div><div class="kpi-value" id="salesTotal">₹5,00,000</div><div class="kpi-foot">Sample reporting period</div></div>
+  <div class="card"><div class="kpi-top">Orders</div><div class="kpi-value" id="salesOrders">428</div><div class="kpi-foot">All recorded orders</div></div>
+  <div class="card"><div class="kpi-top">Pending Orders</div><div class="kpi-value">18</div><div class="kpi-foot">Require fulfilment</div></div>
+  <div class="card"><div class="kpi-top">Returns / Cancelled</div><div class="kpi-value">9 / 12</div><div class="kpi-foot">Illustrative counts</div></div>
+ </div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Sales register</div><div class="filters"><input class="control" id="salesSearch" placeholder="Search order / customer" oninput="renderSales()"><button class="btn secondary" onclick="exportSales()">Export CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Channel</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+</section>
+
+<section class="module" id="customers">
+ <div class="page-head"><div><div class="eyebrow">Customer relationships</div><h1>Customers</h1><div class="sub">Understand acquisition, retention and customer value.</div></div><button class="btn secondary" onclick="alert('Customer creation form can be connected in the full application.')">＋ Add customer</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Total Customers</div><div class="kpi-value">1,284</div><div class="kpi-foot">Sample database</div></div><div class="card"><div class="kpi-top">New Customers</div><div class="kpi-value">146</div><div class="kpi-foot">This month · sample</div></div><div class="card"><div class="kpi-top">Repeat Rate</div><div class="kpi-value">32.4%</div><div class="kpi-foot">Returning customers / eligible customers</div></div><div class="card"><div class="kpi-top">Lifetime Value</div><div class="kpi-value">₹3,850</div><div class="kpi-foot">Illustrative average</div></div></div>
+ <div class="card"><div class="card-head"><div class="card-title">Customer segments</div></div><div class="chart-wrap"><canvas id="customerChart"></canvas></div></div>
+</section>
+
+<section class="module" id="products">
+ <div class="page-head"><div><div class="eyebrow">Product catalogue</div><h1>Products & SKU</h1><div class="sub">Maintain pricing, unit costs, variants and margins.</div></div><button class="btn" onclick="openModal('productModal')">＋ Add product</button></div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Product master</div><input class="control" id="productSearch" placeholder="Search product" oninput="renderProducts()"></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Selling Price</th><th>Unit Cost</th><th>Gross Margin</th><th>Status</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+
+<section class="module" id="inventory">
+ <div class="page-head"><div><div class="eyebrow">Stock control</div><h1>Inventory Management</h1><div class="sub">Raw materials, finished goods, batches and reorder alerts.</div></div><button class="btn" onclick="openModal('stockModal')">＋ Stock movement</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Inventory Value</div><div class="kpi-value">₹2,35,000</div><div class="kpi-foot">Illustrative valuation</div></div><div class="card"><div class="kpi-top">Low Stock SKUs</div><div class="kpi-value">12</div><div class="kpi-foot"><span class="warning">Reorder review</span></div></div><div class="card"><div class="kpi-top">Near Expiry Batches</div><div class="kpi-value">4</div><div class="kpi-foot">Within configured alert window</div></div><div class="card"><div class="kpi-top">Stock Coverage</div><div class="kpi-value">26 days</div><div class="kpi-foot">Illustrative average</div></div></div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Inventory register</div><span class="card-note">Sample quantities · not live stock</span></div><div class="table-wrap"><table><thead><tr><th>Item</th><th>SKU</th><th>Type</th><th>Available</th><th>Reorder Level</th><th>Batch</th><th>Status</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+</section>
+
+<section class="module" id="production">
+ <div class="page-head"><div><div class="eyebrow">Manufacturing & sourcing</div><h1>Production</h1><div class="sub">Plan output, monitor material consumption and quality.</div></div><button class="btn" onclick="openModal('productionModal')">＋ Production entry</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Planned Output</div><div class="kpi-value">2,400</div><div class="kpi-foot">Units · sample</div></div><div class="card"><div class="kpi-top">Good Output</div><div class="kpi-value">2,280</div><div class="kpi-foot">Units · sample</div></div><div class="card"><div class="kpi-top">Production Efficiency</div><div class="kpi-value">95%</div><div class="kpi-foot">Good output / planned output</div></div><div class="card"><div class="kpi-top">Wastage Rate</div><div class="kpi-value">2.8%</div><div class="kpi-foot">Illustrative material wastage</div></div></div>
+ <div class="card"><div class="card-head"><div class="card-title">Production workflow</div></div><div class="grid three-col"><div class="card"><strong>01 · Plan</strong><p class="muted small">Set production quantity, date and required materials.</p></div><div class="card"><strong>02 · Produce</strong><p class="muted small">Record material issues, labour, output and wastage.</p></div><div class="card"><strong>03 · Inspect</strong><p class="muted small">Complete quality checks and release finished goods.</p></div></div></div>
+</section>
+
+<section class="module" id="suppliers">
+ <div class="page-head"><div><div class="eyebrow">Supply chain</div><h1>Procurement & Suppliers</h1><div class="sub">Supplier records, purchase orders and payable visibility.</div></div><button class="btn secondary" onclick="alert('Supplier master form is a planned integration point.')">＋ Add supplier</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Active Suppliers</div><div class="kpi-value">8</div></div><div class="card"><div class="kpi-top">Open Purchase Orders</div><div class="kpi-value">6</div></div><div class="card"><div class="kpi-top">Pending Receipts</div><div class="kpi-value">3</div></div><div class="card"><div class="kpi-top">Supplier Payables</div><div class="kpi-value">₹84,500</div></div></div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Supplier register</div></div><div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Category</th><th>Lead Time</th><th>Payment Terms</th><th>Rating</th><th>Status</th></tr></thead><tbody><tr><td>Green Harvest Traders</td><td>Raw materials</td><td>5 days</td><td>15 days</td><td>4.6 / 5</td><td><span class="pill">Active</span></td></tr><tr><td>Eco Pack Solutions</td><td>Packaging</td><td>7 days</td><td>30 days</td><td>4.3 / 5</td><td><span class="pill">Active</span></td></tr><tr><td>South Naturals Co.</td><td>Finished goods</td><td>4 days</td><td>Advance</td><td>4.1 / 5</td><td><span class="pill">Active</span></td></tr></tbody></table></div></div>
+</section>
+
+<section class="module" id="marketing">
+ <div class="page-head"><div><div class="eyebrow">Demand generation</div><h1>Marketing Intelligence</h1><div class="sub">Measure campaign spend, acquisition and attributed returns.</div></div><button class="btn" onclick="openModal('campaignModal')">＋ Add campaign</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Marketing Spend</div><div class="kpi-value">₹42,000</div><div class="kpi-foot">Sample reporting period</div></div><div class="card"><div class="kpi-top">Leads Generated</div><div class="kpi-value">860</div><div class="kpi-foot">Illustrative</div></div><div class="card"><div class="kpi-top">Cost per Lead</div><div class="kpi-value">₹48.84</div><div class="kpi-foot">Spend / leads</div></div><div class="card"><div class="kpi-top">ROAS</div><div class="kpi-value">3.8×</div><div class="kpi-foot">Attributed revenue / ad spend</div></div></div>
+ <div class="grid section-grid equal"><div class="card"><div class="card-head"><div class="card-title">Spend by channel</div></div><div class="chart-wrap small"><canvas id="marketingChart"></canvas></div></div><div class="card"><div class="card-head"><div class="card-title">Marketing measurement</div></div><div class="insight"><div class="insight-icon">₹</div><div><strong>CAC</strong><p>Acquisition spend divided by new customers acquired.</p></div></div><div class="insight"><div class="insight-icon">↗</div><div><strong>ROAS</strong><p>Attributed revenue divided by advertising spend.</p></div></div><div class="insight"><div class="insight-icon">◈</div><div><strong>Marketing ROI</strong><p>Use attributable gross profit less marketing spend, divided by marketing spend.</p></div></div></div></div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Campaign register</div></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Channel</th><th>Spend</th><th>Leads</th><th>Attributed Revenue</th><th>Status</th></tr></thead><tbody id="campaignRows"></tbody></table></div></div>
+</section>
+
+<section class="module" id="finance">
+ <div class="page-head"><div><div class="eyebrow">Financial control</div><h1>Finance & Profitability</h1><div class="sub">Income, expenses, cash flow and management accounts.</div></div><button class="btn" onclick="openModal('expenseModal')">＋ Add expense</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Net Sales</div><div class="kpi-value">₹5,00,000</div></div><div class="card"><div class="kpi-top">COGS</div><div class="kpi-value">₹3,15,000</div></div><div class="card"><div class="kpi-top">Gross Profit</div><div class="kpi-value">₹1,85,000</div></div><div class="card"><div class="kpi-top">Net Profit</div><div class="kpi-value">₹62,500</div></div></div>
+ <div class="grid section-grid equal"><div class="card"><div class="card-head"><div class="card-title">Illustrative P&L composition</div></div><div class="chart-wrap small"><canvas id="financeChart"></canvas></div></div><div class="card"><div class="card-head"><div class="card-title">Financial control checklist</div></div><div class="insight"><div class="insight-icon">✓</div><div><strong>Separate GST</strong><p>Track output GST, eligible input credits and tax liabilities separately.</p></div></div><div class="insight"><div class="insight-icon">₹</div><div><strong>Reconcile collections</strong><p>Match payment gateway settlements to bank receipts, fees and refunds.</p></div></div><div class="insight"><div class="insight-icon">▤</div><div><strong>Cost inventory correctly</strong><p>Apply a consistent FIFO or weighted-average valuation policy.</p></div></div></div></div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Expense register</div><span class="card-note">New entries are saved in this browser</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+</section>
+
+<section class="module" id="roi">
+ <div class="page-head"><div><div class="eyebrow">Return on investment</div><h1>ROI & Performance</h1><div class="sub">Compare returns across products, channels, marketing and capital.</div></div></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Marketing ROAS</div><div class="kpi-value">3.8×</div><div class="kpi-foot">Illustrative attributed revenue multiple</div></div><div class="card"><div class="kpi-top">Marketing ROI</div><div class="kpi-value">42%</div><div class="kpi-foot">Illustrative; gross-profit basis required</div></div><div class="card"><div class="kpi-top">Inventory Turnover</div><div class="kpi-value">5.2×</div><div class="kpi-foot">Annualised COGS / average inventory</div></div><div class="card"><div class="kpi-top">Capital ROI</div><div class="kpi-value">—</div><div class="kpi-foot">Requires invested capital and NOPAT</div></div></div>
+ <div class="card"><div class="card-head"><div class="card-title">ROI methodology</div></div><div class="table-wrap"><table><thead><tr><th>Measure</th><th>Formula</th><th>Required data</th></tr></thead><tbody><tr><td>Marketing ROI</td><td>(Attributed gross profit − marketing spend) / spend</td><td>Attribution, COGS, campaign cost</td></tr><tr><td>Product ROI</td><td>Defined net return / product investment</td><td>Product costs and investment period</td></tr><tr><td>Employee ROI</td><td>Attributable incremental contribution / employee-related investment</td><td>Role-based contribution and cost</td></tr><tr><td>Inventory ROI</td><td>Gross margin generated / average inventory investment</td><td>COGS, margin and stock valuation</td></tr><tr><td>Capital ROI</td><td>NOPAT / invested capital</td><td>Operating profit, tax and capital</td></tr></tbody></table></div></div>
+</section>
+
+<section class="module" id="people">
+ <div class="page-head"><div><div class="eyebrow">People & accountability</div><h1>Manpower & HR</h1><div class="sub">Manage a lean team with clear ownership and measurable outcomes.</div></div><button class="btn secondary" onclick="alert('Employee onboarding can be connected to the full HR module.')">＋ Add employee</button></div>
+ <div class="grid kpis"><div class="card"><div class="kpi-top">Team Size</div><div class="kpi-value">5</div><div class="kpi-foot">Configured headcount assumption</div></div><div class="card"><div class="kpi-top">Attendance</div><div class="kpi-value">96%</div><div class="kpi-foot">Illustrative</div></div><div class="card"><div class="kpi-top">Tasks Completed</div><div class="kpi-value">84%</div><div class="kpi-foot">Completed / assigned</div></div><div class="card"><div class="kpi-top">Pending Tasks</div><div class="kpi-value">7</div><div class="kpi-foot">Illustrative</div></div></div>
+ <div class="card table-card"><div class="table-head"><div class="card-title">Team directory · sample names</div><span class="card-note">Replace with confirmed employee records</span></div><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th>Role</th><th>Attendance</th><th>Task Completion</th><th>Status</th></tr></thead><tbody><tr><td>Team Member 01</td><td>Operations</td><td>Operations Associate</td><td>96%</td><td>91%</td><td><span class="pill">Active</span></td></tr><tr><td>Team Member 02</td><td>Sales</td><td>Sales Associate</td><td>98%</td><td>86%</td><td><span class="pill">Active</span></td></tr><tr><td>Team Member 03</td><td>Marketing</td><td>Marketing Associate</td><td>94%</td><td>82%</td><td><span class="pill">Active</span></td></tr></tbody></table></div></div>
+</section>
+
+<section class="module" id="efficiency">
+ <div class="page-head"><div><div class="eyebrow">Operational excellence</div><h1>Efficiency & Performance</h1><div class="sub">Monitor throughput, quality, fulfilment and cost efficiency.</div></div></div>
+ <div class="grid two-col"><div class="card"><div class="card-head"><div class="card-title">Operational KPI scorecard</div></div><div id="efficiencyBars"></div></div><div class="card"><div class="card-head"><div class="card-title">Improvement priorities</div></div><div class="insight"><div class="insight-icon">01</div><div><strong>Reduce order processing time</strong><p>Measure order confirmation to dispatch by channel.</p></div></div><div class="insight"><div class="insight-icon">02</div><div><strong>Control material wastage</strong><p>Capture planned and actual consumption for every batch.</p></div></div><div class="insight"><div class="insight-icon">03</div><div><strong>Improve stock accuracy</strong><p>Reconcile physical counts against the movement ledger.</p></div></div></div></div>
+</section>
+
+<section class="module" id="intelligence">
+ <div class="page-head"><div><div class="eyebrow">Decision support</div><h1>AI Business Insights</h1><div class="sub">A structured space for business analysis and management actions.</div></div><span class="pill info">Demo insights</span></div>
+ <div class="card"><div class="card-head"><div class="card-title">Business analyst</div><div class="card-note">This prototype does not call an AI service.</div></div><div class="insight"><div class="insight-icon">↗</div><div><strong>Revenue opportunity</strong><p>Configured monthly revenue target is ₹10 lakh against a ₹5 lakh baseline. Validate the remaining selling days and required daily run rate.</p></div></div><div class="insight"><div class="insight-icon">₹</div><div><strong>Protect contribution margin</strong><p>Review product-level landed costs, discounts, delivery costs and channel fees before scaling volume.</p></div></div><div class="insight"><div class="insight-icon">▤</div><div><strong>Working capital discipline</strong><p>Prioritise aged receivables, supplier payment schedules and slow-moving inventory.</p></div></div><div class="insight"><div class="insight-icon">◎</div><div><strong>Campaign measurement</strong><p>Connect campaign IDs to orders and calculate ROI using attributable gross profit.</p></div></div></div>
+ <div class="card" style="margin-top:15px"><div class="card-title">Ask a business question</div><p class="muted small">Example prompts for the future AI integration.</p><div class="filters"><input class="control" id="aiQuestion" style="flex:1" placeholder="e.g. Which products have the highest gross margin?"><button class="btn" onclick="askDemo()">Ask</button></div><div id="aiAnswer" class="muted small" style="margin-top:12px"></div></div>
+</section>
+
+<section class="module" id="reports">
+ <div class="page-head"><div><div class="eyebrow">Management reporting</div><h1>Reports & Data</h1><div class="sub">Export prototype records and review the data integration roadmap.</div></div><button class="btn" onclick="exportCSV()">↓ Export sales CSV</button></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Reporting calendar</div><div class="insight"><div class="insight-icon">D</div><div><strong>Daily</strong><p>Sales, orders, cash collection, expenses, stock movement and tasks.</p></div></div><div class="insight"><div class="insight-icon">W</div><div><strong>Weekly</strong><p>Channel performance, campaign results, operations and payables.</p></div></div><div class="insight"><div class="insight-icon">M</div><div><strong>Monthly</strong><p>P&L, cash flow, product profitability, ROI and business health.</p></div></div></div><div class="card"><div class="card-title">Integration readiness</div><div class="insight"><div class="insight-icon">1</div><div><strong>Manual entry & CSV</strong><p>Prototype supports browser-local sample records and CSV export.</p></div></div><div class="insight"><div class="insight-icon">2</div><div><strong>Website & Razorpay</strong><p>Requires secure backend endpoints and verified webhooks.</p></div></div><div class="insight"><div class="insight-icon">3</div><div><strong>WhatsApp, Sheets & APIs</strong><p>Requires provider credentials, permissions and sync monitoring.</p></div></div></div></div>
+</section>
+
+<section class="module" id="settings">
+ <div class="page-head"><div><div class="eyebrow">Workspace configuration</div><h1>Settings</h1><div class="sub">Configure the business baseline used in this prototype.</div></div></div>
+ <div class="card"><div class="card-title">Business targets</div><p class="muted small">Values are stored in this browser only.</p><div class="form-grid"><div class="field"><label>Business name</label><input id="settingName" value="Magna Eco Bites"></div><div class="field"><label>Currency</label><select id="settingCurrency"><option>INR (₹)</option></select></div><div class="field"><label>Monthly revenue baseline (₹)</label><input id="settingRevenue" type="number" value="500000"></div><div class="field"><label>Monthly revenue target (₹)</label><input id="settingTarget" type="number" value="1000000"></div></div><div style="margin-top:15px"><button class="btn" onclick="saveSettings()">Save settings</button> <button class="btn secondary" onclick="resetDemo()">Reset demo data</button></div><div id="settingsMsg" class="small muted" style="margin-top:10px"></div></div>
+ <div class="card" style="margin-top:15px"><div class="card-title">Production deployment checklist</div><div class="insight"><div class="insight-icon">✓</div><div><strong>Backend database</strong><p>Provision Supabase PostgreSQL, migrations and row-level security.</p></div></div><div class="insight"><div class="insight-icon">✓</div><div><strong>Authentication and roles</strong><p>Implement owner, manager, finance, operations, marketing and employee permissions.</p></div></div><div class="insight"><div class="insight-icon">✓</div><div><strong>Integrations</strong><p>Configure verified payment webhooks, official platform APIs and secure secrets.</p></div></div><div class="insight"><div class="insight-icon">✓</div><div><strong>Accounting validation</strong><p>Test ledger postings, inventory valuation, GST treatment and financial statement reconciliation.</p></div></div></div>
+</section>
+<div class="footer">MAGNA 360° · MAGNA ECO BITES · BUSINESS COMMAND CENTRE · PROTOTYPE</div>
+</div>
+</main>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="saleModal"><div class="modal-box"><div class="modal-head"><h2 style="margin:0;font-size:18px">Add sales record</h2><button class="close" onclick="closeModal('saleModal')">✕</button></div><form id="saleForm"><div class="form-grid"><div class="field"><label>Order ID</label><input name="id" placeholder="MB-1050" required></div><div class="field"><label>Date</label><input name="date" type="date" required></div><div class="field"><label>Customer</label><input name="customer" required></div><div class="field"><label>Channel</label><select name="channel"><option>Website</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Amazon</option><option>Flipkart</option><option>Direct Sales</option><option>Distributor</option><option>Phone</option></select></div><div class="field"><label>Amount (₹)</label><input name="amount" type="number" min="0" step=".01" required></div><div class="field"><label>Payment status</label><select name="payment"><option>Paid</option><option>Pending</option><option>Partially Paid</option><option>Refunded</option></select></div><div class="field"><label>Order status</label><select name="status"><option>Processing</option><option>Confirmed</option><option>Dispatched</option><option>Delivered</option><option>Pending</option><option>Cancelled</option><option>Returned</option></select></div></div><div style="margin-top:17px;display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn secondary" onclick="closeModal('saleModal')">Cancel</button><button class="btn">Save sale</button></div></form></div></div>
+<div class="modal" id="productModal"><div class="modal-box"><div class="modal-head"><h2 style="margin:0;font-size:18px">Add product</h2><button class="close" onclick="closeModal('productModal')">✕</button></div><form id="productForm"><div class="form-grid"><div class="field"><label>Product name</label><input name="name" required></div><div class="field"><label>SKU</label><input name="sku" required></div><div class="field"><label>Category</label><input name="category" required></div><div class="field"><label>Selling price (₹)</label><input name="price" type="number" min="0" required></div><div class="field"><label>Unit cost (₹)</label><input name="cost" type="number" min="0" required></div></div><div style="margin-top:17px;text-align:right"><button class="btn">Save product</button></div></form></div></div>
+<div class="modal" id="stockModal"><div class="modal-box"><div class="modal-head"><h2 style="margin:0;font-size:18px">Record stock movement</h2><button class="close" onclick="closeModal('stockModal')">✕</button></div><form id="stockForm"><div class="form-grid"><div class="field"><label>Item</label><input name="item" required></div><div class="field"><label>Movement type</label><select name="type"><option>Goods Receipt</option><option>Material Issue</option><option>Sales Dispatch</option><option>Adjustment</option><option>Return</option></select></div><div class="field"><label>Quantity</label><input name="qty" type="number" min="1" required></div><div class="field"><label>Reference / Batch</label><input name="batch"></div></div><div style="margin-top:17px;text-align:right"><button class="btn">Save movement</button></div></form></div></div>
+<div class="modal" id="productionModal"><div class="modal-box"><div class="modal-head"><h2 style="margin:0;font-size:18px">Production entry</h2><button class="close" onclick="closeModal('productionModal')">✕</button></div><form id="productionForm"><div class="form-grid"><div class="field"><label>Product</label><input name="product" required></div><div class="field"><label>Batch number</label><input name="batch" required></div><div class="field"><label>Planned quantity</label><input name="planned" type="number" min="0" required></div><div class="field"><label>Good output</label><input name="actual" type="number" min="0" required></div></div><div style="margin-top:17px;text-align:right"><button class="btn">Save production</button></div></form></div></div>
+<div class="modal" id="campaignModal"><div class="modal-box"><div class="modal-head"><h2 style="margin:0;font-size:18px">Add campaign</h2><button class="close" onclick="closeModal('campaignModal')">✕</button></div><form id="campaignForm"><div class="form-grid"><div class="field"><label>Campaign name</label><input name="name" required></div><div class="field"><label>Channel</label><select name="channel"><option>Instagram Ads</option><option>Facebook Ads</option><option>Google Ads</option><option>Influencer</option><option>WhatsApp</option><option>SEO</option><option>Email</option></select></div><div class="field"><label>Spend (₹)</label><input name="spend" type="number" min="0" required></div><div class="field"><label>Leads</label><input name="leads" type="number" min="0" required></div><div class="field"><label>Attributed revenue (₹)</label><input name="revenue" type="number" min="0" required></div></div><div style="margin-top:17px;text-align:right"><button class="btn">Save campaign</button></div></form></div></div>
+<div class="modal" id="expenseModal"><div class="modal-box"><div class="modal-head"><h2 style="margin:0;font-size:18px">Add expense</h2><button class="close" onclick="closeModal('expenseModal')">✕</button></div><form id="expenseForm"><div class="form-grid"><div class="field"><label>Date</label><input name="date" type="date" required></div><div class="field"><label>Category</label><select name="category"><option>Marketing</option><option>Packaging</option><option>Raw Materials</option><option>Salary</option><option>Rent</option><option>Shipping</option><option>Utilities</option><option>Other</option></select></div><div class="field"><label>Description</label><input name="description" required></div><div class="field"><label>Amount (₹)</label><input name="amount" type="number" min="0" step=".01" required></div></div><div style="margin-top:17px;text-align:right"><button class="btn">Save expense</button></div></form></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const demoSales=[
+{id:'MB-1048',date:'2026-12-19',customer:'Ananya Stores',channel:'Website',amount:2450,payment:'Paid',status:'Processing'},
+{id:'MB-1047',date:'2026-12-18',customer:'Green Basket',channel:'WhatsApp',amount:5800,payment:'Paid',status:'Dispatched'},
+{id:'MB-1046',date:'2026-12-18',customer:'Kumar Traders',channel:'Distributor',amount:12500,payment:'Pending',status:'Confirmed'},
+{id:'MB-1045',date:'2026-12-17',customer:'Priya N',channel:'Instagram',amount:1450,payment:'Paid',status:'Delivered'},
+{id:'MB-1044',date:'2026-12-17',customer:'Nature Hub',channel:'Amazon',amount:3200,payment:'Paid',status:'Delivered'},
+{id:'MB-1043',date:'2026-12-16',customer:'Ravi Stores',channel:'Direct Sales',amount:8750,payment:'Paid',status:'Delivered'},
+{id:'MB-1042',date:'2026-12-15',customer:'Meena R',channel:'Facebook',amount:980,payment:'Refunded',status:'Returned'}
+];
+const demoProducts=[
+{name:'Jaggery Powder 500g',sku:'JP-500',category:'Natural Sweeteners',price:60,cost:38},
+{name:'Cold Pressed Coconut Oil 500ml',sku:'CO-500',category:'Edible Oils',price:180,cost:122},
+{name:'Moringa Powder 100g',sku:'MP-100',category:'Superfoods',price:95,cost:52},
+{name:'Organic Millet Mix 500g',sku:'MM-500',category:'Healthy Foods',price:145,cost:91},
+{name:'A2 Ghee 250ml',sku:'GH-250',category:'Dairy',price:310,cost:226}
+];
+const demoInventory=[
+['Jaggery Powder 500g','JP-500','Finished Goods',84,100,'JP2612','Low stock'],
+['Coconut Oil 500ml','CO-500','Finished Goods',165,80,'CO2612','Healthy'],
+['Moringa Powder 100g','MP-100','Finished Goods',42,60,'MP2611','Low stock'],
+['Millet Mix 500g','MM-500','Finished Goods',118,50,'MM2612','Healthy'],
+['Packaging Pouches','PK-001','Packaging',320,200,'PK2612','Healthy'],
+['Raw Jaggery','RM-001','Raw Material',55,100,'RM2612','Low stock']
+];
+let sales=JSON.parse(localStorage.getItem('magnaSales')||'null')||demoSales;
+let products=JSON.parse(localStorage.getItem('magnaProducts')||'null')||demoProducts;
+let inventory=JSON.parse(localStorage.getItem('magnaInventory')||'null')||demoInventory;
+let campaigns=JSON.parse(localStorage.getItem('magnaCampaigns')||'null')||[
+{name:'Festive Discovery',channel:'Instagram Ads',spend:18000,leads:380,revenue:72000},
+{name:'Search Intent',channel:'Google Ads',spend:14000,leads:210,revenue:59000},
+{name:'WhatsApp Repeat Buyers',channel:'WhatsApp',spend:4000,leads:170,revenue:28000}
+];
+let expenses=JSON.parse(localStorage.getItem('magnaExpenses')||'null')||[
+{date:'2026-12-18',category:'Marketing',description:'Instagram campaign',amount:12000},
+{date:'2026-12-16',category:'Packaging',description:'Printed pouches',amount:8500},
+{date:'2026-12-15',category:'Shipping',description:'Courier charges',amount:4200}
+];
+function persist(){localStorage.setItem('magnaSales',JSON.stringify(sales));localStorage.setItem('magnaProducts',JSON.stringify(products));localStorage.setItem('magnaInventory',JSON.stringify(inventory));localStorage.setItem('magnaCampaigns',JSON.stringify(campaigns));localStorage.setItem('magnaExpenses',JSON.stringify(expenses))}
+function toggleMenu(){$('#sidebar').classList.toggle('open');$('#overlay').classList.toggle('show')}
+const titles={overview:'Executive Dashboard',sales:'Sales & Orders',customers:'Customers',products:'Products & SKU',inventory:'Inventory',production:'Production',suppliers:'Procurement & Suppliers',marketing:'Marketing Intelligence',finance:'Finance & P&L',roi:'ROI & Performance',people:'Manpower & HR',efficiency:'Efficiency',intelligence:'AI Business Insights',reports:'Reports & Data',settings:'Settings'};
+$$('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+function navigate(page){$$('.module').forEach(m=>m.classList.toggle('active',m.id===page));$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#crumb').textContent=titles[page]||page;$('#sidebar').classList.remove('open');$('#overlay').classList.remove('show');window.scrollTo(0,0);renderModule(page)}
+function openModal(id){$('#'+id).classList.add('show')}
+function closeModal(id){$('#'+id).classList.remove('show')}
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+function badge(s){let c=['Paid','Delivered','Healthy','Active'].includes(s)?'':(['Pending','Processing','Low stock','Confirmed'].includes(s)?'warn':(['Returned','Cancelled','Refunded'].includes(s)?'danger':'info'));return `<span class="pill ${c}">${s}</span>`}
+function renderSales(){let q=($('#salesSearch')?.value||'').toLowerCase();$('#salesRows').innerHTML=sales.filter(x=>(x.id+x.customer+x.channel).toLowerCase().includes(q)).map(x=>`<tr><td><strong>${esc(x.id)}</strong></td><td>${esc(x.date)}</td><td>${esc(x.customer)}</td><td>${esc(x.channel)}</td><td>${money(x.amount)}</td><td>${badge(x.payment)}</td><td>${badge(x.status)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No matching sales records.</td></tr>';let total=sales.reduce((a,x)=>a+Number(x.amount),0);$('#salesTotal').textContent=money(total);$('#salesOrders').textContent=sales.length;$('#kOrders').textContent=sales.length}
+function renderProducts(){let q=($('#productSearch')?.value||'').toLowerCase();$('#productRows').innerHTML=products.filter(x=>(x.name+x.sku+x.category).toLowerCase().includes(q)).map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.sku)}</td><td>${esc(x.category)}</td><td>${money(x.price)}</td><td>${money(x.cost)}</td><td>${x.price?((x.price-x.cost)/x.price*100).toFixed(1):'—'}%</td><td>${badge('Active')}</td></tr>`).join('')}
+function renderInventory(){$('#inventoryRows').innerHTML=inventory.map(x=>`<tr><td><strong>${esc(x[0])}</strong></td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${x[3]}</td><td>${x[4]}</td><td>${esc(x[5])}</td><td>${badge(x[6])}</td></tr>`).join('')}
+function renderCampaigns(){$('#campaignRows').innerHTML=campaigns.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.channel)}</td><td>${money(x.spend)}</td><td>${x.leads}</td><td>${money(x.revenue)}</td><td>${badge('Active')}</td></tr>`).join('')}
+function renderExpenses(){$('#expenseRows').innerHTML=expenses.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td></tr>`).join('')}
+function renderModule(p){if(p==='sales')renderSales();if(p==='products')renderProducts();if(p==='inventory')renderInventory();if(p==='marketing')renderCampaigns();if(p==='finance')renderExpenses()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#saleForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));sales.unshift({...d,amount:Number(d.amount)});persist();renderSales();closeModal('saleModal');e.target.reset();alert('Sales record saved in this browser.')});
+$('#productForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));products.unshift({...d,price:Number(d.price),cost:Number(d.cost)});persist();renderProducts();closeModal('productModal');e.target.reset()});
+$('#stockForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));inventory.unshift([d.item,'CUSTOM','Stock movement',Number(d.qty),0,d.batch||'—',d.type]);persist();renderInventory();closeModal('stockModal');e.target.reset();alert('Movement logged in prototype. This demo does not calculate an accounting-grade stock balance.')});
+$('#productionForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));alert(`Production entry recorded in this session: ${d.product}, batch ${d.batch}, good output ${d.actual}. Full inventory consumption posting requires backend workflow.`);closeModal('productionModal');e.target.reset()});
+$('#campaignForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));campaigns.unshift({...d,spend:+d.spend,leads:+d.leads,revenue:+d.revenue});persist();renderCampaigns();closeModal('campaignModal');e.target.reset()});
+$('#expenseForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));expenses.unshift({...d,amount:+d.amount});persist();renderExpenses();closeModal('expenseModal');e.target.reset()});
+function exportSales(){let rows=[['Order ID','Date','Customer','Channel','Amount','Payment','Status'],...sales.map(x=>[x.id,x.date,x.customer,x.channel,x.amount,x.payment,x.status])];downloadCSV(rows,'magna-sales.csv')}
+function exportCSV(){exportSales()}
+function downloadCSV(rows,name){let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function saveSettings(){let t=Number($('#settingTarget').value),r=Number($('#settingRevenue').value);if(t<=0||r<0){alert('Enter valid target and baseline amounts.');return}localStorage.setItem('magnaTarget',t);localStorage.setItem('magnaBaseline',r);$('#settingsMsg').textContent='Settings saved in this browser. Reload to retain them.';alert('Settings saved. The static demo KPI cards are illustrative and are not all recalculated from this configuration.')}
+function resetDemo(){if(!confirm('Reset all locally saved Magna 360 demo records?'))return;['magnaSales','magnaProducts','magnaInventory','magnaCampaigns','magnaExpenses','magnaTarget','magnaBaseline'].forEach(k=>localStorage.removeItem(k));location.reload()}
+function askDemo(){let q=$('#aiQuestion').value.trim();$('#aiAnswer').textContent=q?'This standalone prototype has no connected AI service or live business database. In the production version, this question will be answered using authorised, verified business records.':'Enter a business question first.'}
+function updatePeriod(){alert('Period selector is a UI control in this prototype. Connect it to date-filtered database queries for live reporting.')}
+function renderRevenueChart(){if(!window.Chart)return;let weekly=$('#revenueView').value==='weekly';if(window.revChart)window.revChart.destroy();window.revChart=new Chart($('#revenueChart'),{type:'line',data:{labels:weekly?['Week 1','Week 2','Week 3','Week 4']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{label:'Net sales',data:weekly?[98000,112000,125000,165000]:[310000,335000,360000,390000,405000,420000,398000,435000,452000,468000,480000,500000],borderColor:'#2f725d',backgroundColor:'rgba(47,114,93,.10)',fill:true,tension:.35,pointRadius:3},{label:'Target',data:weekly?[250000,250000,250000,250000]:Array(12).fill(500000),borderColor:'#c9a96e',borderDash:[6,5],pointRadius:0,tension:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:10}}}},scales:{y:{beginAtZero:true,grid:{color:'#eef0e9'},ticks:{font:{size:10},callback:v=>'₹'+(v/1000)+'k'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}})}
+function chart(id,type,labels,data,colors){if(!window.Chart)return;return new Chart($(id),{type,data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,borderRadius:type==='bar'?5:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,font:{size:10}}}},scales:type==='doughnut'?{}:{y:{beginAtZero:true,grid:{color:'#eef0e9'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}})}
+function initCharts(){renderRevenueChart();chart('#channelChart','doughnut',['Website','WhatsApp','Marketplace','Distributors','Other'],[32,22,18,16,12],['#173b32','#2f725d','#c9a96e','#7c9a87','#d9ded5']);chart('#customerChart','doughnut',['New','Repeat','Wholesale'],[48,32,20],['#2f725d','#c9a96e','#8ca69a']);chart('#marketingChart','bar',['Instagram','Google','WhatsApp','Other'],[18000,14000,4000,6000],['#2f725d','#c9a96e','#7c9a87','#a8b6a8']);chart('#financeChart','doughnut',['COGS','Operating costs','Net profit'],[315000,122500,62500],['#173b32','#c9a96e','#7c9a87'])}
+function bars(id,items){$(id).innerHTML=items.map(([n,v])=>`<div class="target-row"><span>${n}</span><strong>${v}%</strong></div><div class="progress"><span style="width:${v}%"></span></div>`).join('')}
+bars('#healthBars',[['Sales performance',82],['Financial health',74],['Marketing performance',69],['Operations',88],['Inventory health',72],['Manpower',76]]);
+bars('#efficiencyBars',[['Production efficiency',95],['Order fulfilment',91],['On-time delivery',88],['Inventory accuracy',93],['Task completion',84],['Quality acceptance',97]]);
+persist();renderSales();renderProducts();renderInventory();renderCampaigns();renderExpenses();initCharts();
+</script>
+</body>
+</html>
